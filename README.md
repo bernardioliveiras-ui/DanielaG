@@ -10,7 +10,7 @@ O Worker está nomeado `danielag` para corresponder ao endereço `danielag.berna
 - 20 cartões na primeira tela; “Carregar mais” abre os seguintes em grupos de 20.
 - Descrições, valores, características e até 6 fotos por imóvel.
 - Logos, imagens da apresentação, política de privacidade, Instagram, telefones de WhatsApp e créditos do rodapé encontrados no backup.
-- Layout responsivo com roxo `#4a01c6`, azul `#4657a6` e tipografia Oxygen.
+- Layout refeito seguindo a estrutura do backup Elementor: topo roxo com imagem e logo central, lista de imóveis em duas colunas, filtro compacto, faixa de contato roxa, seção “Sobre nós” roxa e rodapé com a imagem original. Mantém 20 imóveis inicialmente e carrega mais 20 por vez.
 - As imagens foram otimizadas para WebP e gravadas como BLOBs no D1. O Worker entrega cada imagem por `/media/<id>`.
 
 ## Preparar a conta Cloudflare
@@ -19,9 +19,22 @@ O Worker está nomeado `danielag` para corresponder ao endereço `danielag.berna
 2. Crie um banco D1 chamado `house-salles-db` no painel Cloudflare ou rode `npx wrangler d1 create house-salles-db`.
 3. Copie o `database_id` gerado para `database_id` em `wrangler.jsonc`.
 4. Rode `npx wrangler login` para autenticar a conta.
-5. No PowerShell, execute `.\DEPLOY.ps1`.
+5. No PowerShell, execute `./DEPLOY.ps1`.
 
 O script importa o schema, os imóveis e os lotes de fotos no D1 remoto, depois publica o Worker. O primeiro deploy pode demorar por causa da carga inicial das imagens.
+
+### Se publicar pelo GitHub / Workers Builds
+
+O comando de build `npx wrangler deploy` publica o Worker, mas não importa os dados. Antes de abrir o site pela primeira vez, configure `database_id` no `wrangler.jsonc` e execute uma vez os comandos abaixo no terminal do projeto, com Wrangler autenticado:
+
+```powershell
+npx wrangler d1 execute house-salles-db --remote --file=./db/schema.sql
+npx wrangler d1 execute house-salles-db --remote --file=./db/seed.sql
+Get-ChildItem ./db/media-batches/batch-*.sql | Sort-Object Name | ForEach-Object { npx wrangler d1 execute house-salles-db --remote --file=$_.FullName; if ($LASTEXITCODE -ne 0) { throw "Falha ao importar $($_.Name)" } }
+npx wrangler deploy
+```
+
+O Worker agora não derruba a página quando o D1 ainda não está pronto: registra o motivo nos logs e devolve o catálogo vazio ou uma resposta 503 para a mídia/API. Para mostrar os imóveis e as fotos do backup, conclua a carga inicial do D1 antes de divulgar o site.
 
 ## Desenvolvimento local
 

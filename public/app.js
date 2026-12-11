@@ -11,7 +11,8 @@ function card(item) {
   const image = item.thumbnail_key || item.gallery?.[0];
   const transaction = (item.transaction_types || []).join(" / ") || "Imóvel";
   const specs = [item.bedrooms ? `${item.bedrooms} dorm.` : "", item.area_built ? `${item.area_built} m²` : "", item.parking ? `${item.parking} vagas` : ""].filter(Boolean);
-  return `<article class="property-card"><a href="/imoveis/${encodeURIComponent(item.slug)}/" aria-label="Ver ${safe(item.title)}"><div class="card-image">${image ? `<img loading="lazy" src="${media(image)}" alt="${safe(item.title)}">` : ""}<span class="card-tag">${safe(transaction)}</span></div><div class="card-body"><span class="card-location">${safe(item.city || "Cotia e região")} · Cód. ${safe(item.code || "—")}</span><h3>${safe(item.title)}</h3><div class="card-specs">${specs.map((x) => `<span>${safe(x)}</span>`).join("")}</div><div class="card-price">${money(item.price_sale || item.price_rent)}</div><span class="card-link">Ver imóvel →</span></div></a></article>`;
+  const gallery = [...new Set((item.gallery || []).filter((key) => key && key !== image))].slice(0, 4);
+  return `<article class="property-card${item.featured ? " featured-card" : ""}"><a href="/imoveis/${encodeURIComponent(item.slug)}/" aria-label="Ver ${safe(item.title)}"><div class="card-image">${image ? `<img loading="lazy" src="${media(image)}" alt="${safe(item.title)}">` : ""}<span class="card-tag">${safe(transaction)}</span></div><div class="card-body"><span class="card-location">${safe(item.city || "Cotia e região")} · Cód. ${safe(item.code || "—")}</span><h2>${safe(item.title)}</h2><div class="card-specs">${specs.map((x) => `<span>${safe(x)}</span>`).join("")}</div><div class="card-price">${money(item.price_sale || item.price_rent)}</div><span class="card-link">Detalhes do imóvel →</span></div>${gallery.length ? `<div class="card-gallery">${gallery.map((key) => `<img loading="lazy" src="${media(key)}" alt="Foto do imóvel ${safe(item.code || item.title)}">`).join("")}</div>` : ""}</a></article>`;
 }
 function selectedProperties() {
   const transaction = $("filter-transaction").value;
@@ -64,8 +65,16 @@ function fillFilters() {
 function renderSite() {
   const logo = media(state.site.logo_key);
   $("brand-logo").src = logo; $("footer-logo").src = media(state.site.footer_logo_key || state.site.logo_key);
-  if (state.site.hero_key) $("hero").style.backgroundImage = `linear-gradient(115deg,rgba(40,0,120,.94),rgba(74,1,198,.88)),url('${media(state.site.hero_key)}')`;
+  if (state.site.hero_key) {
+    const background = `url('${media(state.site.hero_key)}')`;
+    $("site-header").style.backgroundImage = background;
+    $("site-footer").style.backgroundImage = background;
+  }
   if (state.site.about_key) $("about-photo").src = media(state.site.about_key);
+  const people = state.site.about_people || [];
+  const secondaryPhoto = people.find((person) => person.media_key && person.media_key !== state.site.about_key)?.media_key;
+  if (secondaryPhoto) $("about-secondary").src = media(secondaryPhoto);
+  else $("about-secondary").hidden = true;
   $("about-description").textContent = state.site.about || "Transações e vendas de imóveis em Cotia, Granja Viana e região.";
   $("instagram-link").href = state.site.instagram || "https://www.instagram.com/graciani_proinvest_/";
   const phones = state.site.whatsapp || [];
@@ -73,13 +82,21 @@ function renderSite() {
   $("contact-actions").innerHTML = contactHtml;
   $("nav-contact").href = phones[0] ? waLink(phones[0].number) : "#contato";
   $("floating-whatsapp").href = phones[0] ? waLink(phones[0].number) : "#contato";
-  $("year").textContent = new Date().getFullYear();
 }
 async function init() {
   const [site, properties] = await Promise.all([fetch("/api/site").then((r) => r.json()), fetch("/api/properties").then((r) => r.json())]);
   state.site = site; state.properties = properties;
   renderSite(); fillFilters(); renderGrid(); route();
-  $("search-button").addEventListener("click", () => { renderGrid(true); document.querySelector("#imoveis").scrollIntoView({ behavior: "smooth" }); });
+  $("filter-toggle").addEventListener("click", () => {
+    const panel = $("filter-panel");
+    const open = panel.hidden;
+    panel.hidden = !open;
+    $("filter-toggle").setAttribute("aria-expanded", String(open));
+  });
+  $("clear-filters").addEventListener("click", () => {
+    ["filter-transaction", "filter-city", "filter-type", "filter-rooms"].forEach((id) => { $(id).value = ""; });
+    renderGrid(true);
+  });
   ["filter-transaction","filter-city","filter-type","filter-rooms","sort-order"].forEach((id) => $(id).addEventListener("change", () => renderGrid(true)));
   $("load-more").addEventListener("click", () => { state.visible += 20; renderGrid(); });
   $("menu-toggle").addEventListener("click", () => { const open = $("main-nav").classList.toggle("open"); $("menu-toggle").setAttribute("aria-expanded", String(open)); });

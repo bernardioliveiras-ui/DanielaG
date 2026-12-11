@@ -15,69 +15,62 @@
 </head>
 <body>
   <div id="topo"></div>
-  <header class="site-header">
+  <header class="site-header" id="site-header">
     <a class="brand" href="/" aria-label="House Salles início"><img id="brand-logo" alt="House Salles"></a>
     <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false">☰</button>
     <nav class="main-nav" id="main-nav">
       <a href="/#imoveis">Imóveis</a>
       <a href="/#sobre">Sobre nós</a>
-      <a class="nav-contact" id="nav-contact" href="#contato">Fale conosco</a>
+      <a class="nav-contact" id="nav-contact" href="#contato">Solicitar contato</a>
     </nav>
   </header>
 
   <main>
-    <section class="hero" id="hero">
-      <div class="hero-copy">
-        <span class="eyebrow">House Salles · Cotia e região</span>
-        <h1>O lugar certo para<br><em>começar uma nova história.</em></h1>
-        <p>Encontre casas, apartamentos e oportunidades na Granja Viana e região.</p>
-        <a class="button button-light" href="#imoveis">Explorar imóveis <span>↓</span></a>
-      </div>
-      <div class="hero-mark" aria-hidden="true">HS</div>
-      <div class="hero-bottom">Imóveis selecionados para viver bem</div>
-    </section>
-
-    <section class="search-panel" aria-label="Buscar imóveis">
-      <div class="search-heading"><span>Encontre seu próximo imóvel</span><small>Use os filtros para refinar a busca</small></div>
-      <div class="filter-row">
-        <label>Negócio<select id="filter-transaction"><option value="">Comprar ou alugar</option><option>Venda</option><option>Aluguel</option></select></label>
-        <label>Cidade<select id="filter-city"><option value="">Todas as cidades</option></select></label>
-        <label>Tipo<select id="filter-type"><option value="">Todos os tipos</option></select></label>
-        <label>Quartos<select id="filter-rooms"><option value="">Qualquer quantidade</option><option value="2">2 ou mais</option><option value="3">3 ou mais</option><option value="4">4 ou mais</option></select></label>
-        <button class="button button-purple" id="search-button">Buscar imóveis</button>
-      </div>
-    </section>
-
     <section class="properties-section" id="imoveis">
-      <div class="section-heading">
-        <div><span class="eyebrow purple">SELEÇÃO HOUSE SALLES</span><h2>Imóveis em destaque</h2><p id="result-count">Carregando imóveis...</p></div>
-        <label class="sort-control">Ordenar por<select id="sort-order"><option value="featured">Destaques</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option></select></label>
+      <div class="listing-toolbar">
+        <div class="section-heading">
+          <span class="eyebrow purple">HOUSE SALLES · COTIA E REGIÃO</span>
+          <h1>Lista dos Imóveis</h1>
+          <p id="result-count" aria-live="polite">Carregando imóveis...</p>
+        </div>
+        <div class="listing-actions">
+          <button class="filter-toggle" id="filter-toggle" aria-expanded="false" aria-controls="filter-panel"><span class="filter-icon">☷</span> Filtrar busca</button>
+          <label class="sort-control">Ordenar por<select id="sort-order"><option value="featured">Destaques</option><option value="price-asc">Menor preço</option><option value="price-desc">Maior preço</option></select></label>
+        </div>
       </div>
+
+      <div class="filter-panel" id="filter-panel" hidden>
+        <label>Finalidade<select id="filter-transaction"><option value="">Todas</option><option>Venda</option><option>Aluguel</option></select></label>
+        <label>Cidade<select id="filter-city"><option value="">Todas as cidades</option></select></label>
+        <label>Tipo de imóvel<select id="filter-type"><option value="">Todos os tipos</option></select></label>
+        <label>Dormitórios<select id="filter-rooms"><option value="">Qualquer quantidade</option><option value="2">2 ou mais</option><option value="3">3 ou mais</option><option value="4">4 ou mais</option></select></label>
+        <button class="clear-filters" id="clear-filters" type="button">Limpar filtros</button>
+      </div>
+
       <div id="property-grid" class="property-grid" aria-live="polite"></div>
-      <div class="load-more-wrap"><button class="button button-outline" id="load-more">Carregar mais imóveis</button></div>
+      <div class="load-more-wrap"><button class="button button-outline" id="load-more">Carregar mais</button></div>
     </section>
 
     <section class="property-detail hidden" id="property-detail"></section>
 
-    <section class="about-section" id="sobre">
-      <div class="about-photo"><img id="about-photo" alt="House Salles"></div>
-      <div class="about-copy"><span class="eyebrow purple">SOBRE NÓS</span><h2>Conhecimento da região.<br><em>Cuidado em cada escolha.</em></h2><p id="about-description">Transações e vendas de imóveis em Cotia, Granja Viana e região.</p><a class="text-link" href="#contato">Converse com nossa equipe <span>→</span></a></div>
+    <section class="contact-band" id="contato">
+      <div><span class="eyebrow">HOUSE SALLES</span><h2>As melhores oportunidades de imóveis de Cotia e Região!</h2></div>
+      <div class="contact-actions" id="contact-actions"></div>
     </section>
 
-    <section class="contact-band" id="contato">
-      <div><span class="eyebrow">HOUSE SALLES</span><h2>Vamos encontrar o seu próximo imóvel?</h2><p>Fale com nossa equipe pelo WhatsApp.</p></div>
-      <div class="contact-actions" id="contact-actions"></div>
+    <section class="about-section" id="sobre">
+      <div class="about-copy"><span class="eyebrow">HOUSE SALLES</span><h2>Sobre nós</h2><p id="about-description">Transações e vendas de imóveis em Cotia, Granja Viana e Região.</p><a class="about-contact" href="#contato">Solicitar contato <span>→</span></a></div>
+      <div class="about-photos"><img id="about-photo" alt="Daniela Graciani, House Salles" loading="lazy"><img id="about-secondary" alt="Equipe House Salles" loading="lazy"></div>
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-main">
-      <div><img id="footer-logo" alt="House Salles"><p>Transações e vendas de imóveis<br>em Cotia, Granja Viana e região.</p></div>
-      <div class="footer-links"><span>Explore</span><a href="/#imoveis">Imóveis</a><a href="/#sobre">Sobre nós</a><a href="/#contato">Contato</a></div>
-      <div class="footer-links"><span>Redes sociais</span><a id="instagram-link" target="_blank" rel="noopener">Instagram ↗</a><a href="/privacy-policy/">Política de Privacidade</a></div>
-      <a href="#topo" class="back-top" aria-label="Voltar ao topo">↑</a>
-    </div>
-    <div class="footer-bottom"><span>© <span id="year"></span> House Salles</span><a href="https://bazzarello.com.br" target="_blank" rel="noopener">Site desenvolvido por M Bazzarello</a></div>
+  <footer class="site-footer" id="site-footer">
+    <a href="#topo" class="back-top" aria-label="Voltar ao topo">↑</a>
+    <img id="footer-logo" alt="House Salles" loading="lazy">
+    <nav class="footer-nav"><a href="/#imoveis">Imóveis</a><a href="/#sobre">Sobre nós</a><a href="/#contato">Contato</a></nav>
+    <a class="footer-instagram" id="instagram-link" target="_blank" rel="noopener">Instagram</a>
+    <div class="footer-rule"></div>
+    <div class="footer-bottom"><a href="/privacy-policy/">Política de Privacidade</a><span>Site desenvolvido por M Bazzarello</span></div>
   </footer>
   <a class="floating-whatsapp" id="floating-whatsapp" target="_blank" rel="noopener" aria-label="Falar pelo WhatsApp">✆</a>
   <script src="/app.js" defer></script>
