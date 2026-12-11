@@ -25,7 +25,7 @@ async function readSite(db) {
     try { return { ...SITE_DEFAULTS, ...JSON.parse(values.site || "{}") }; }
     catch { return SITE_DEFAULTS; }
   } catch (error) {
-    console.error("D1 ainda não está inicializado para ler site_content", error);
+    console.error("Falha ao consultar site_content no D1", error);
     return SITE_DEFAULTS;
   }
 }
@@ -34,7 +34,7 @@ async function getProperties(db) {
   try {
     const result = await db.prepare(`
     SELECT id, slug, title, code, city, property_type, transaction_types_json,
-      price_sale, price_rent, condominium, area_land, area_built, area_useful,
+      price_sale, price_rent, condominium, area_land, area_built, area_useful, substr(description, 1, 220) AS description,
       bedrooms, suites, bathrooms, parking, availability, features_json,
       gallery_json, thumbnail_key, video_url, featured
     FROM properties WHERE published = 1
@@ -47,7 +47,7 @@ async function getProperties(db) {
       gallery: parseJson(row.gallery_json)
     }));
   } catch (error) {
-    console.error("D1 ainda não está inicializado para ler properties", error);
+    console.error("Falha ao consultar properties no D1", error);
     throw error;
   }
 }
@@ -68,6 +68,12 @@ async function serveMedia(db, key) {
     ).bind(key).all();
     const chunks = (rows.results || []).map((row) => new Uint8Array(row.data));
     const bytes = new Uint8Array(chunks.reduce((total, chunk) => total + chunk.byteLength, 0));
+    if (bytes.byteLength !== asset.byte_length) {
+      console.error("Arquivo incompleto no D1", key);
+      return new Response("Imagem temporariamente indisponível", {
+        status: 503, headers: { "cache-control": "no-store" }
+      });
+    }
     let offset = 0;
     for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
     return new Response(bytes, {

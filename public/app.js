@@ -1,6 +1,6 @@
 const state = { properties: [], site: {}, visible: 20 };
 const $ = (id) => document.getElementById(id);
-const media = (key) => key ? `/media/${key}` : "";
+const media = (key) => /^[a-f0-9]{32}$/.test(key) ? `/media/${key}` : "";
 const money = (value) => value ? Number(value).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 }) : "Consulte";
 const safe = (value = "") => String(value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 function waLink(phone, title = "") {
@@ -11,10 +11,23 @@ function card(item, highlight = false) {
   const image = item.thumbnail_key || item.gallery?.[0];
   const transaction = (item.transaction_types || []).join(" / ") || "Imóvel";
   const specs = [item.bedrooms ? `${item.bedrooms} dorm.` : "", item.area_built ? `${item.area_built} m²` : "", item.parking ? `${item.parking} vagas` : ""].filter(Boolean);
-  const gallery = [...new Set((item.gallery || []).filter((key) => key && key !== image))].slice(0, 4);
-  const photos = highlight ? [image, ...gallery].filter(Boolean).slice(0, 3) : [];
-  const highlightPhotos = photos.length ? `<div class="highlight-photos">${photos.map((key) => `<img src="${media(key)}" alt="${safe(item.title)}">`).join("")}</div>` : "";
-  return `<article class="property-card${highlight ? " featured-card" : ""}"><a href="/imoveis/${encodeURIComponent(item.slug)}/" aria-label="Ver ${safe(item.title)}">${highlightPhotos || `<div class="card-image">${image ? `<img loading="lazy" src="${media(image)}" alt="${safe(item.title)}">` : ""}<span class="card-tag">${safe(transaction)}</span></div>`}<div class="card-body"><span class="card-location">${safe(item.city || "Cotia e região")} · Cód. ${safe(item.code || "—")}</span><h2>${safe(item.title)}</h2><div class="card-specs">${specs.map((x) => `<span>${safe(x)}</span>`).join("")}</div><div class="card-price">${money(item.price_sale || item.price_rent)}</div><span class="card-link">Detalhes do imóvel →</span></div>${!highlight && gallery.length ? `<div class="card-gallery">${gallery.map((key) => `<img loading="lazy" src="${media(key)}" alt="Foto do imóvel ${safe(item.code || item.title)}">`).join("")}</div>` : ""}</a></article>`;
+  const excerpt = item.description?.replace(/\s+/g, " ").trim().slice(0, 145);
+  return `<article class="property-card">
+    <a href="/imoveis/${encodeURIComponent(item.slug)}/">
+      <div class="card-image">
+        ${media(image) ? `<img loading="lazy" src="${media(image)}" alt="${safe(item.title)}">` : ""}
+        <span class="card-tag">${safe(transaction)}</span>
+      </div>
+      <div class="card-body">
+        <span class="card-location">${safe(item.city || "Cotia e região")} · Cód. ${safe(item.code || "—")}</span>
+        <h2>${safe(item.title)}</h2>
+        ${excerpt ? `<p class="card-summary">${safe(excerpt)}${excerpt.length === 145 ? "…" : ""}</p>` : ""}
+        <div class="card-specs">${specs.map((spec) => `<span>${safe(spec)}</span>`).join("")}</div>
+        <div class="card-price">${money(item.price_sale || item.price_rent)}</div>
+        <span class="card-link">Detalhes do imóvel →</span>
+      </div>
+    </a>
+  </article>`;
 }
 function selectedProperties() {
   const transaction = $("filter-transaction").value;
@@ -30,15 +43,9 @@ function selectedProperties() {
 function renderGrid(reset = false) {
   if (reset) state.visible = 20;
   const items = selectedProperties();
-  const showHighlights = ["filter-transaction", "filter-city", "filter-type", "filter-rooms"]
-    .every((id) => !$(id).value) && $("sort-order").value === "featured";
-  const highlights = showHighlights ? items.filter((item) => item.featured).slice(0, 2) : [];
-  $("featured-list").hidden = !highlights.length;
-  $("featured-list").innerHTML = highlights.map((item) => card(item, true)).join("");
-  const regular = items.filter((item) => !highlights.includes(item));
   $("result-count").textContent = `${items.length} imóveis encontrados`;
-  $("property-grid").innerHTML = items.length ? regular.slice(0, state.visible).map((item) => card(item)).join("") : `<div class="empty-state">Não encontramos imóveis com esses filtros. Tente ampliar sua busca.</div>`;
-  $("load-more").classList.toggle("hidden", state.visible >= regular.length || !items.length);
+  $("property-grid").innerHTML = items.length ? items.slice(0, state.visible).map(card).join("") : `<div class="empty-state">Não encontramos imóveis com esses filtros. Tente ampliar sua busca.</div>`;
+  $("load-more").classList.toggle("hidden", state.visible >= items.length || !items.length);
 }
 function detailMarkup(item) {
   const pics = [...new Set([item.thumbnail_key, ...(item.gallery || [])].filter(Boolean))].slice(0, 6);
@@ -49,7 +56,7 @@ function detailMarkup(item) {
 async function loadDetail(slug) {
   document.body.classList.add("is-detail");
   const response = await fetch(`/api/properties/${encodeURIComponent(slug)}`);
-  if (!response.ok) { $("property-detail").innerHTML = `<p>Imóvel não encontrado.</p><a class="detail-back" href="/#imoveis">Voltar aos imóveis</a>`; }
+  if (!response.ok) { $("property-detail").innerHTML = `<p>${response.status === 404 ? "Imóvel não encontrado." : "Imóvel temporariamente indisponível."}</p><a class="detail-back" href="/#imoveis">Voltar aos imóveis</a>`; }
   else { const item = await response.json(); $("property-detail").innerHTML = detailMarkup(item); }
   $("property-detail").classList.remove("hidden");
   window.scrollTo(0, 0);
@@ -58,7 +65,11 @@ function route() {
   const match = location.pathname.match(/^\/imoveis\/([^/]+)\/?$/);
   const privacy = location.pathname === "/privacy-policy/";
   document.body.classList.toggle("is-detail", Boolean(match || privacy));
-  if (match) loadDetail(decodeURIComponent(match[1]));
+  if (match) loadDetail(decodeURIComponent(match[1])).catch((error) => {
+    console.error(error);
+    $("property-detail").textContent = "Imóvel temporariamente indisponível.";
+    $("property-detail").classList.remove("hidden");
+  });
   else if (privacy) {
     $("property-detail").innerHTML = `<a class="detail-back" href="/">← Voltar ao início</a><h1 class="detail-title">Política de Privacidade</h1><div class="detail-description">${safe(state.site.privacy_policy || "Consulte a House Salles sobre o uso de dados pessoais.")}</div>`;
     $("property-detail").classList.remove("hidden");
@@ -73,23 +84,14 @@ function fillFilters() {
 function renderSite() {
   showImage("brand-logo", state.site.logo_key);
   showImage("footer-logo", state.site.logo_key || state.site.footer_logo_key);
-  if (state.site.hero_key) {
-    const background = `url('${media(state.site.hero_key)}')`;
-    $("site-header").style.backgroundImage = background;
-    $("site-footer").style.backgroundImage = background;
-  }
   showImage("about-photo", state.site.about_key);
   showImage("about-secondary", "f2c6fa342dc4a81538ca7bf99610306c");
-  const background = new Image();
-  background.onload = () => {
-    $("sobre").style.backgroundImage = `linear-gradient(290deg, #4a01c600, #4a01c6cc 58%), url('${background.src}')`;
-  };
-  background.src = media("b05e7ba3db64ac06f1c10e57eb22ad76");
   $("about-description").textContent = state.site.about || "Transações e vendas de imóveis em Cotia, Granja Viana e região.";
   $("instagram-link").href = state.site.instagram || "https://www.instagram.com/graciani_proinvest_/";
   const phones = state.site.whatsapp || [];
   const contactHtml = phones.map((p) => `<a href="${waLink(p.number)}" target="_blank" rel="noopener">WhatsApp · ${safe(p.label || "Fale conosco")}</a>`).join("");
   $("contact-actions").innerHTML = contactHtml;
+  $("floating-whatsapp").hidden = !phones.length;
   $("nav-contact").href = phones[0] ? waLink(phones[0].number) : "#contato";
   $("floating-whatsapp").href = phones[0] ? waLink(phones[0].number) : "#contato";
 }
@@ -104,7 +106,24 @@ function showImage(id, key) {
   image.src = media(key);
 }
 
+function renderShowcase(item) {
+  const image = media(item?.thumbnail_key || item?.gallery?.[0]);
+  if (!image) return;
+  const photo = new Image();
+  photo.onload = () => {
+    $("showcase").style.setProperty("--showcase-image", `url("${image}")`);
+    const link = $("showcase-property");
+    link.href = `/imoveis/${encodeURIComponent(item.slug)}/`;
+    link.textContent = item.title + " ↗";
+    link.hidden = false;
+  };
+  photo.src = image;
+}
 async function init() {
+  $("menu-toggle").addEventListener("click", () => {
+    const open = $("main-nav").classList.toggle("open");
+    $("menu-toggle").setAttribute("aria-expanded", String(open));
+  });
   const siteResponse = await fetch("/api/site");
   if (siteResponse.ok) state.site = await siteResponse.json();
   renderSite();
@@ -113,6 +132,7 @@ async function init() {
   const response = await fetch("/api/properties");
   if (!response.ok) throw new Error("Catálogo indisponível");
   state.properties = await response.json();
+  renderShowcase(state.properties.find((item) => item.featured) || state.properties[0]);
   fillFilters();
   renderGrid();
   $("filter-toggle").addEventListener("click", () => {
@@ -127,7 +147,6 @@ async function init() {
   });
   ["filter-transaction","filter-city","filter-type","filter-rooms","sort-order"].forEach((id) => $(id).addEventListener("change", () => renderGrid(true)));
   $("load-more").addEventListener("click", () => { state.visible += 20; renderGrid(); });
-  $("menu-toggle").addEventListener("click", () => { const open = $("main-nav").classList.toggle("open"); $("menu-toggle").setAttribute("aria-expanded", String(open)); });
   window.addEventListener("popstate", route);
 }
 init().catch((error) => { console.error(error); $("result-count").textContent = "Não foi possível carregar os imóveis."; });

@@ -59,3 +59,111 @@ main{background:#000}
   .highlight-photos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
   .highlight-photos img{flex:0 0 100%;scroll-snap-align:start}
 }
+
+/* Identidade House Salles com direção visual Bern MKT. */
+:root {
+  --purple: #6628d8;
+  --ink: #21162d;
+  --muted: #62566f;
+  --line: #e7deee;
+  --light: #f4eff9;
+}
+body { background: #faf7fc; color: var(--ink); }
+.site-header {
+  min-height: 72px;
+  padding: 8px max(25px, calc((100% - 1200px) / 2));
+  flex-direction: row;
+  justify-content: space-between;
+  background: #180e25;
+  gap: 24px;
+}
+.site-header::before, .site-footer::before { display: none; }
+.brand { min-height: 52px; }
+.brand img, .site-footer > img { width: 120px; max-height: 54px; }
+.brand-fallback { font-size: 21px; letter-spacing: -.04em; }
+.main-nav { gap: 26px; font-size: 14px; }
+.main-nav .nav-contact { border-radius: 30px; border-color: #b694f0; }
+main { background: #faf7fc; }
+.showcase {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: clamp(440px, 52vw, 660px);
+  padding: 78px max(25px, calc((100% - 1200px) / 2));
+  color: #fff;
+  background-color: #28163b;
+  background-image: linear-gradient(90deg, #160c23f5, #29143ba6 47%, #29143b24), var(--showcase-image, radial-gradient(ellipse at 70% 45%, #713bbb, #28163b 65%));
+  background-position: center;
+  background-size: cover;
+}
+.showcase-inner { max-width: 560px; }
+.showcase-location { color: #e1cbff; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+.showcase h1 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(62px, 8.5vw, 122px);
+  line-height: .86;
+  letter-spacing: -.075em;
+  margin: 20px 0 25px;
+}
+.showcase-inner > p:last-of-type { font-size: 16px; line-height: 1.6; color: #f2eafa; }
+.showcase-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 25px;
+  margin-top: 14px;
+  padding: 13px 19px;
+  border-radius: 40px;
+  color: #26143a;
+  background: #f0e2ff;
+  font-size: 14px;
+  font-weight: 700;
+}
+.showcase-property {
+  justify-self: end;
+  position: absolute;
+  bottom: 24px;
+  right: max(25px, calc((100% - 1200px) / 2));
+  max-width: 70%;
+  padding: 9px 15px;
+  border-radius: 20px;
+  background: #1c102ce8;
+  font-size: 12px;
+}
+.is-detail .showcase, .featured-list { display: none; }
+.properties-section { padding-top: 55px; padding-bottom: 65px; }
+.section-heading h2 { font: 400 clamp(32px, 5vw, 54px)/1 Georgia, serif; margin: 0 0 12px; letter-spacing: -.04em; }
+.section-heading p, .sort-control { color: var(--muted); }
+.filter-toggle, .sort-control select, .filter-panel select { border-radius: 9px; }
+.property-grid { gap: 24px; }
+.property-card { background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 20px; }
+.property-card > a { display: flex; flex-direction: column; height: 100%; }
+.card-image { width: 100%; height: clamp(210px, 25vw, 310px); }
+.card-image img { min-height: 0; }
+.card-body { padding: 21px; flex: 1; }
+.card-location, .card-specs { color: var(--muted); font-size: 12px; }
+.card-body h2 { font: 400 clamp(21px, 2.5vw, 30px)/1.12 Georgia, serif; margin: 9px 0; min-height: 0; }
+.card-summary { font-size: 13px; line-height: 1.5; color: var(--muted); margin: 0 0 10px; }
+.card-price { color: #3c196d; font-size: 20px; }
+.card-link { color: #4c258a; background: #efe5fc; border-radius: 20px; padding: 8px 12px; }
+.card-tag { background: #21162dea; border-radius: 20px; top: 14px; left: 14px; }
+.contact-band { background: #26153c; padding: 54px max(25px, calc((100% - 1200px) / 2)); display: flex; }
+.contact-band h2, .about-copy h2 { font-family: Georgia, serif; font-weight: 400; }
+.contact-actions a { background: #e9d8ff; color: #2d1a45; border-radius: 22px; }
+.about-section { background: #efe7f7; color: var(--ink); }
+.about-section .eyebrow { display: none; }
+.about-copy p, .about-contact { color: var(--muted); }
+.about-photos img { border-radius: 18px; }
+.site-footer { background: #180e25; }
+.detail-description { max-width: 72ch; font-size: 16px; }
+.detail-gallery img { border-radius: 12px; }
+@media (max-width: 640px) {
+  .site-header { padding: 10px 20px; }
+  .main-nav { background: #180e25; }
+  .showcase { min-height: 460px; padding: 50px 20px 78px; background-position: 60% center; }
+  .showcase h1 { font-size: clamp(58px, 15vw, 82px); }
+  .showcase-property { bottom: 18px; right: 20px; }
+  .properties-section { padding: 38px 16px 50px; }
+  .contact-band { display: block; }
+  .contact-actions { justify-content: flex-start; }
+}
