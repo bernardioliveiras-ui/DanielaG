@@ -34,7 +34,7 @@ Get-ChildItem ./db/media-batches/batch-*.sql | Sort-Object Name | ForEach-Object
 npx wrangler deploy
 ```
 
-O Worker agora não derruba a página quando o D1 ainda não está pronto: registra o motivo nos logs e devolve o catálogo vazio ou uma resposta 503 para a mídia/API. Para mostrar os imóveis e as fotos do backup, conclua a carga inicial do D1 antes de divulgar o site.
+Se a consulta de imóveis falhar, o site mostra uma mensagem de indisponibilidade. A carga inicial restaura o catálogo do backup. Se o D1 já contém alterações feitas após o backup, preserve esses dados e use o modo de deploy sem importação para atualizar apenas o código.
 
 ## Desenvolvimento local
 

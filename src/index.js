@@ -48,7 +48,7 @@ async function getProperties(db) {
     }));
   } catch (error) {
     console.error("D1 ainda não está inicializado para ler properties", error);
-    return [];
+    throw error;
   }
 }
 
@@ -145,9 +145,9 @@ export default {
     }
     if (path.startsWith("/imoveis/")) {
       const slug = path.slice("/imoveis/".length).replace(/\/$/, "");
-      return servePropertyPage(request, env, slug);
+      return await servePropertyPage(request, env, slug);
     }
-    if (path === "/" || path === "/index.html") return serveHomePage(request, env);
+    if (path === "/" || path === "/index.html") return await serveHomePage(request, env);
       return env.ASSETS.fetch(request);
     } catch (error) {
       console.error("Falha não tratada ao processar requisição", error);

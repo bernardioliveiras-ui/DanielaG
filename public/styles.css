@@ -9,3 +9,53 @@
 @media(max-width:640px){.site-header{min-height:104px;padding:8px 15px 10px}.brand{min-height:58px}.brand img{width:78px;max-height:58px}.menu-toggle{display:block;top:17px}.main-nav{display:none;position:absolute;top:100%;left:0;right:0;background:#4a01c6;padding:16px 22px 19px;box-shadow:var(--shadow);flex-direction:column;align-items:stretch;gap:15px}.main-nav.open{display:flex}.main-nav .nav-contact{text-align:center}.properties-section{padding:37px 15px 49px}.listing-toolbar{display:block;margin-bottom:20px}.section-heading h1{font-size:26px}.listing-actions{justify-content:space-between;gap:10px;margin-top:16px}.filter-toggle{height:40px;padding:0 12px}.sort-control{width:145px}.filter-panel{grid-template-columns:1fr 1fr;gap:10px;padding:13px;margin-bottom:16px}.clear-filters{grid-column:1/-1;text-align:left}.property-grid{grid-template-columns:1fr;gap:15px}.property-card>a{grid-template-columns:42% 1fr;min-height:178px}.card-image,.card-image img{min-height:178px}.card-body{padding:12px 11px}.card-location{font-size:8px}.card-body h2{font-size:12px;line-height:1.35;min-height:33px;margin:6px 0 5px}.card-specs{font-size:9px;gap:5px 8px;padding-top:6px}.card-price{font-size:14px;margin:8px 0 6px}.card-link{font-size:9px}.card-gallery img{height:43px}.contact-band{padding:31px 20px;display:block}.contact-band h2{font-size:21px}.contact-actions{margin-top:17px}.about-section{padding:43px 20px 48px;grid-template-columns:1fr;gap:22px}.about-copy h2{font-size:29px}.about-photos img{height:225px}.about-photos img+img{height:180px}.site-footer{min-height:250px;padding:28px 18px 22px}.footer-bottom{gap:16px;flex-wrap:wrap;font-size:9px}.footer-nav{gap:20px}.back-top{top:19px;right:18px}.detail-title{font-size:26px}.detail-gallery{grid-template-columns:1fr 1fr;grid-template-rows:210px 135px 135px}.detail-gallery img:first-child{grid-column:span 2;grid-row:span 1}.detail-columns{grid-template-columns:1fr;gap:20px}.property-detail{padding:35px 17px 55px}}
 @media(max-width:380px){.property-card>a{grid-template-columns:39% 1fr;min-height:168px}.card-image,.card-image img{min-height:168px}.card-body{padding:10px 9px}.sort-control{width:132px}.filter-toggle{font-size:11px}.filter-panel{grid-template-columns:1fr}}
 .card-gallery{grid-column:1/-1}
+
+[hidden]{display:none!important}
+.brand-fallback{font-size:24px;font-weight:700}
+.featured-list{display:grid;gap:18px;margin-bottom:36px}
+.featured-list .property-card>a{grid-template-columns:2fr 1fr}
+.featured-list .card-image{height:clamp(220px,32vw,380px)}
+.featured-list .card-body{padding:24px;justify-content:center}
+.featured-list .card-specs{margin-top:0}
+.featured-list .card-body h2{font-size:clamp(18px,2vw,26px)}
+@media(max-width:640px){
+  .featured-list .property-card>a{grid-template-columns:1fr}
+  .featured-list .card-body{padding:16px}
+}
+.about-section{background-position:center;background-size:cover}
+
+/* Cores e larguras da página Home e dos templates de imóvel do Elementor. */
+main{background:#000}
+.is-detail main{background:#fff}
+.properties-section{padding-top:25px;padding-bottom:50px}
+.section-heading h1,.section-heading p,.sort-control{color:#fff}
+.site-header:before,.site-footer:before{background:rgb(74 82 93 / 75%)}
+.property-card{border:0;background:#13161a;color:#fff;border-radius:50px 0;overflow:hidden}
+.card-location,.card-specs{color:#c4cfde}
+.card-price{color:#fff}
+.card-link{background:#4a01c6;color:#fff;padding:7px 11px;border-radius:2px}
+.button-outline{background:#4a01c6;color:#fff;border-radius:10px}
+.featured-list .property-card{border-radius:0;background:#4a01c6}
+.featured-list .property-card>a{grid-template-columns:1fr}
+.highlight-photos{
+  display:grid;
+  grid-auto-flow:column;
+  grid-auto-columns:1fr;
+  height:clamp(180px,26vw,340px);
+}
+.highlight-photos img{width:100%;height:100%;min-width:0;object-fit:cover}
+.featured-list .card-link{background:#5409d3}
+.contact-band{
+  background:#c300ff;
+  display:block;
+  padding:75px max(25px,calc((100% - 500px)/2)) 50px;
+}
+.contact-band h2{font-size:clamp(23px,4vw,32px);margin:0 0 15px}
+.contact-band .eyebrow{display:none}
+.contact-actions{justify-content:flex-end}
+.contact-actions a{background:#4a01c6;color:#fff}
+@media(max-width:900px){.property-grid{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .highlight-photos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory}
+  .highlight-photos img{flex:0 0 100%;scroll-snap-align:start}
+}

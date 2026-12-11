@@ -7,12 +7,14 @@ function waLink(phone, title = "") {
   const text = encodeURIComponent(`Olá, vim pelo site House Salles e gostaria de saber mais${title ? ` sobre ${title}` : " sobre os imóveis"}.`);
   return `https://wa.me/${String(phone).replace(/\D/g, "")}?text=${text}`;
 }
-function card(item) {
+function card(item, highlight = false) {
   const image = item.thumbnail_key || item.gallery?.[0];
   const transaction = (item.transaction_types || []).join(" / ") || "Imóvel";
   const specs = [item.bedrooms ? `${item.bedrooms} dorm.` : "", item.area_built ? `${item.area_built} m²` : "", item.parking ? `${item.parking} vagas` : ""].filter(Boolean);
   const gallery = [...new Set((item.gallery || []).filter((key) => key && key !== image))].slice(0, 4);
-  return `<article class="property-card${item.featured ? " featured-card" : ""}"><a href="/imoveis/${encodeURIComponent(item.slug)}/" aria-label="Ver ${safe(item.title)}"><div class="card-image">${image ? `<img loading="lazy" src="${media(image)}" alt="${safe(item.title)}">` : ""}<span class="card-tag">${safe(transaction)}</span></div><div class="card-body"><span class="card-location">${safe(item.city || "Cotia e região")} · Cód. ${safe(item.code || "—")}</span><h2>${safe(item.title)}</h2><div class="card-specs">${specs.map((x) => `<span>${safe(x)}</span>`).join("")}</div><div class="card-price">${money(item.price_sale || item.price_rent)}</div><span class="card-link">Detalhes do imóvel →</span></div>${gallery.length ? `<div class="card-gallery">${gallery.map((key) => `<img loading="lazy" src="${media(key)}" alt="Foto do imóvel ${safe(item.code || item.title)}">`).join("")}</div>` : ""}</a></article>`;
+  const photos = highlight ? [image, ...gallery].filter(Boolean).slice(0, 3) : [];
+  const highlightPhotos = photos.length ? `<div class="highlight-photos">${photos.map((key) => `<img src="${media(key)}" alt="${safe(item.title)}">`).join("")}</div>` : "";
+  return `<article class="property-card${highlight ? " featured-card" : ""}"><a href="/imoveis/${encodeURIComponent(item.slug)}/" aria-label="Ver ${safe(item.title)}">${highlightPhotos || `<div class="card-image">${image ? `<img loading="lazy" src="${media(image)}" alt="${safe(item.title)}">` : ""}<span class="card-tag">${safe(transaction)}</span></div>`}<div class="card-body"><span class="card-location">${safe(item.city || "Cotia e região")} · Cód. ${safe(item.code || "—")}</span><h2>${safe(item.title)}</h2><div class="card-specs">${specs.map((x) => `<span>${safe(x)}</span>`).join("")}</div><div class="card-price">${money(item.price_sale || item.price_rent)}</div><span class="card-link">Detalhes do imóvel →</span></div>${!highlight && gallery.length ? `<div class="card-gallery">${gallery.map((key) => `<img loading="lazy" src="${media(key)}" alt="Foto do imóvel ${safe(item.code || item.title)}">`).join("")}</div>` : ""}</a></article>`;
 }
 function selectedProperties() {
   const transaction = $("filter-transaction").value;
@@ -28,9 +30,15 @@ function selectedProperties() {
 function renderGrid(reset = false) {
   if (reset) state.visible = 20;
   const items = selectedProperties();
+  const showHighlights = ["filter-transaction", "filter-city", "filter-type", "filter-rooms"]
+    .every((id) => !$(id).value) && $("sort-order").value === "featured";
+  const highlights = showHighlights ? items.filter((item) => item.featured).slice(0, 2) : [];
+  $("featured-list").hidden = !highlights.length;
+  $("featured-list").innerHTML = highlights.map((item) => card(item, true)).join("");
+  const regular = items.filter((item) => !highlights.includes(item));
   $("result-count").textContent = `${items.length} imóveis encontrados`;
-  $("property-grid").innerHTML = items.length ? items.slice(0, state.visible).map(card).join("") : `<div class="empty-state">Não encontramos imóveis com esses filtros. Tente ampliar sua busca.</div>`;
-  $("load-more").classList.toggle("hidden", state.visible >= items.length || !items.length);
+  $("property-grid").innerHTML = items.length ? regular.slice(0, state.visible).map((item) => card(item)).join("") : `<div class="empty-state">Não encontramos imóveis com esses filtros. Tente ampliar sua busca.</div>`;
+  $("load-more").classList.toggle("hidden", state.visible >= regular.length || !items.length);
 }
 function detailMarkup(item) {
   const pics = [...new Set([item.thumbnail_key, ...(item.gallery || [])].filter(Boolean))].slice(0, 6);
@@ -63,18 +71,20 @@ function fillFilters() {
   $("filter-type").innerHTML += types.map((x) => `<option>${safe(x)}</option>`).join("");
 }
 function renderSite() {
-  const logo = media(state.site.logo_key);
-  $("brand-logo").src = logo; $("footer-logo").src = media(state.site.footer_logo_key || state.site.logo_key);
+  showImage("brand-logo", state.site.logo_key);
+  showImage("footer-logo", state.site.logo_key || state.site.footer_logo_key);
   if (state.site.hero_key) {
     const background = `url('${media(state.site.hero_key)}')`;
     $("site-header").style.backgroundImage = background;
     $("site-footer").style.backgroundImage = background;
   }
-  if (state.site.about_key) $("about-photo").src = media(state.site.about_key);
-  const people = state.site.about_people || [];
-  const secondaryPhoto = people.find((person) => person.media_key && person.media_key !== state.site.about_key)?.media_key;
-  if (secondaryPhoto) $("about-secondary").src = media(secondaryPhoto);
-  else $("about-secondary").hidden = true;
+  showImage("about-photo", state.site.about_key);
+  showImage("about-secondary", "f2c6fa342dc4a81538ca7bf99610306c");
+  const background = new Image();
+  background.onload = () => {
+    $("sobre").style.backgroundImage = `linear-gradient(290deg, #4a01c600, #4a01c6cc 58%), url('${background.src}')`;
+  };
+  background.src = media("b05e7ba3db64ac06f1c10e57eb22ad76");
   $("about-description").textContent = state.site.about || "Transações e vendas de imóveis em Cotia, Granja Viana e região.";
   $("instagram-link").href = state.site.instagram || "https://www.instagram.com/graciani_proinvest_/";
   const phones = state.site.whatsapp || [];
@@ -83,10 +93,28 @@ function renderSite() {
   $("nav-contact").href = phones[0] ? waLink(phones[0].number) : "#contato";
   $("floating-whatsapp").href = phones[0] ? waLink(phones[0].number) : "#contato";
 }
+function showImage(id, key) {
+  if (!key) return;
+  const image = $(id);
+  image.addEventListener("load", () => {
+    image.hidden = false;
+    const fallback = image.previousElementSibling;
+    if (fallback?.classList.contains("brand-fallback")) fallback.hidden = true;
+  }, { once: true });
+  image.src = media(key);
+}
+
 async function init() {
-  const [site, properties] = await Promise.all([fetch("/api/site").then((r) => r.json()), fetch("/api/properties").then((r) => r.json())]);
-  state.site = site; state.properties = properties;
-  renderSite(); fillFilters(); renderGrid(); route();
+  const siteResponse = await fetch("/api/site");
+  if (siteResponse.ok) state.site = await siteResponse.json();
+  renderSite();
+  route();
+  if (document.body.classList.contains("is-detail")) return;
+  const response = await fetch("/api/properties");
+  if (!response.ok) throw new Error("Catálogo indisponível");
+  state.properties = await response.json();
+  fillFilters();
+  renderGrid();
   $("filter-toggle").addEventListener("click", () => {
     const panel = $("filter-panel");
     const open = panel.hidden;
