@@ -2,6 +2,8 @@
 
 Projeto recriado a partir do backup WordPress enviado. O frontend e a API rodam em Cloudflare Workers; imóveis, descrições, contatos, logos e fotos selecionadas ficam no D1. O projeto não usa R2.
 
+O Worker está nomeado `danielag` para corresponder ao endereço `danielag.bernardioliveiras.workers.dev`. Publicar com essa configuração substitui o Worker `danielag` da conta Cloudflare autenticada.
+
 ## O que foi levado
 
 - 109 imóveis publicados no backup, com busca por cidade, tipo, transação e dormitórios.
